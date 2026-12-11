@@ -90,7 +90,6 @@ class SettingsFragment : Fragment() {
         // Backend URL / Server connection
         val tvCurrentUrl = view.findViewById<TextView>(R.id.tv_settings_current_url)
         val btnRescanQr = view.findViewById<Button>(R.id.btn_settings_rescan_qr)
-        val btnEditUrl = view.findViewById<Button>(R.id.btn_settings_edit_url)
 
         val currentUrl = AppPrefs.getBackendUrl(requireContext())
         tvCurrentUrl.text = if (currentUrl.isNotEmpty()) currentUrl else "Not configured"
@@ -98,35 +97,6 @@ class SettingsFragment : Fragment() {
         btnRescanQr.setOnClickListener {
             val intent = Intent(requireContext(), TokenAuthActivity::class.java)
             startActivity(intent)
-        }
-
-        btnEditUrl.setOnClickListener {
-            val input = EditText(requireContext())
-            input.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-            input.setText(AppPrefs.getBackendUrl(requireContext()))
-            input.hint = "https://your-server-domain.com"
-            input.setPadding(32, 32, 32, 32)
-
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Edit Server URL")
-                .setMessage("Enter the base URL for the M-Pesa Analyzer backend.")
-                .setView(input)
-                .setPositiveButton("Save") { _, _ ->
-                    var url = input.text.toString().trim()
-                    if (url.isNotEmpty()) {
-                        if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                            url = "https://$url"
-                        }
-                        if (!url.endsWith("/")) {
-                            url += "/"
-                        }
-                        AppPrefs.setBackendUrl(requireContext(), url)
-                        tvCurrentUrl.text = url
-                        Toast.makeText(requireContext(), "Server URL updated", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
         }
 
         // Profile

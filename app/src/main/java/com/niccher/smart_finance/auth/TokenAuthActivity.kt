@@ -3,39 +3,42 @@ package com.niccher.smart_finance.auth
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.textfield.TextInputEditText
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
-import com.niccher.smart_finance.helpers.ServiceGenerator
 import com.niccher.smart_finance.MainActivity
 import com.niccher.smart_finance.R
-import com.niccher.smart_finance.helpers.DeviceFingerprint
 import com.niccher.smart_finance.api.AuthApiService
 import com.niccher.smart_finance.constants.Constants
+import com.niccher.smart_finance.helpers.AppPrefs
+import com.niccher.smart_finance.helpers.DeviceFingerprint
+import com.niccher.smart_finance.helpers.ServiceGenerator
 import com.niccher.smart_finance.models.UserAuthModel
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
 /**
- * Links the handset to a web-generated access token (typed or QR-scanned).
+ * Links the handset automatically via the web-generated QR code.
  * On success, immediately registers a device fingerprint so uploads have a valid varDevId.
  */
 class TokenAuthActivity : AppCompatActivity() {
 
-    private lateinit var edtServerUrl: TextInputEditText
-    private lateinit var edtToken: TextInputEditText
-    private lateinit var btnSubmit: Button
     private lateinit var btnScanQr: Button
+    private lateinit var pbLoading: ProgressBar
+    private lateinit var tvStatus: TextView
 
     private val barcodeLauncher = registerForActivityResult(ScanContract()) { result ->
         if (result.contents != null) {
             processScannedQr(result.contents.trim())
         } else {
-            Toast.makeText(this, "Cancelled", Toast.LENGTH_LONG).show()
+            setLoading(false)
+            Toast.makeText(this, "Scan cancelled", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -43,47 +46,40 @@ class TokenAuthActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_token_auth)
 
-        edtServerUrl = findViewById(R.id.edt_server_url)
-        edtToken = findViewById(R.id.edt_token)
-        btnSubmit = findViewById(R.id.btn_submit_token)
         btnScanQr = findViewById(R.id.btn_scan_qr)
-
-        val savedUrl = com.niccher.smart_finance.helpers.AppPrefs.getBackendUrl(this)
-        if (savedUrl.isNotEmpty()) {
-            edtServerUrl.setText(savedUrl)
-        }
-
-        btnSubmit.setOnClickListener {
-            val manualUrl = edtServerUrl.text.toString().trim()
-            if (manualUrl.isNotEmpty()) {
-                var formattedUrl = manualUrl
-                if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
-                    formattedUrl = "https://$formattedUrl"
-                }
-                if (!formattedUrl.endsWith("/")) {
-                    formattedUrl += "/"
-                }
-                com.niccher.smart_finance.helpers.AppPrefs.setBackendUrl(this, formattedUrl)
-            }
-
-            val input = edtToken.text.toString().trim()
-            if (input.isNotEmpty()) {
-                processScannedQr(input)
-            } else {
-                Toast.makeText(this, "Please enter a token", Toast.LENGTH_SHORT).show()
-            }
-        }
+        pbLoading = findViewById(R.id.pb_loading)
+        tvStatus = findViewById(R.id.tv_status)
 
         btnScanQr.setOnClickListener {
-            val options = ScanOptions().apply {
-                setPrompt("Scan QR Code from WebApp Dashboard")
-                setBeepEnabled(true)
-                // false = respect the activity's screenOrientation (portrait set in Manifest)
-                setOrientationLocked(false)
-                setBarcodeImageEnabled(false)
-                setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            }
-            barcodeLauncher.launch(options)
+            startScan()
+        }
+
+        // Automatically launch camera QR scanner when the screen opens
+        if (savedInstanceState == null) {
+            startScan()
+        }
+    }
+
+    private fun startScan() {
+        val options = ScanOptions().apply {
+            setPrompt("Scan QR Code from WebApp Dashboard")
+            setBeepEnabled(true)
+            // false = respect the activity's screenOrientation (portrait set in Manifest)
+            setOrientationLocked(false)
+            setBarcodeImageEnabled(false)
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+        }
+        barcodeLauncher.launch(options)
+    }
+
+    private fun setLoading(isLoading: Boolean, message: String? = null) {
+        btnScanQr.isEnabled = !isLoading
+        pbLoading.visibility = if (isLoading) View.VISIBLE else View.GONE
+        if (message != null) {
+            tvStatus.text = message
+            tvStatus.visibility = View.VISIBLE
+        } else {
+            tvStatus.visibility = View.GONE
         }
     }
 
@@ -125,18 +121,15 @@ class TokenAuthActivity : AppCompatActivity() {
             if (!formattedUrl.endsWith("/")) {
                 formattedUrl += "/"
             }
-            com.niccher.smart_finance.helpers.AppPrefs.setBackendUrl(this, formattedUrl)
+            AppPrefs.setBackendUrl(this, formattedUrl)
             Toast.makeText(this, "Server URL configured: $formattedUrl", Toast.LENGTH_SHORT).show()
         }
 
-        edtToken.setText(token)
         verifyToken(token)
     }
 
     private fun verifyToken(token: String) {
-        btnSubmit.isEnabled = false
-        btnScanQr.isEnabled = false
-        Toast.makeText(this, "Verifying token…", Toast.LENGTH_SHORT).show()
+        setLoading(true, "Verifying pairing token…")
 
         val map = HashMap<String, String>()
         map["token"] = token
@@ -161,16 +154,11 @@ class TokenAuthActivity : AppCompatActivity() {
                         }
 
                         Log.i(Constants.TAGGED, "Token verified — registering device fingerprint")
-                        Toast.makeText(
-                            this@TokenAuthActivity,
-                            "Token OK — registering device…",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        setLoading(true, "Registering device…")
 
-                        // Register device fingerprint (token entry OR QR path both land here)
+                        // Register device fingerprint
                         DeviceFingerprint.register(this@TokenAuthActivity) { ok, message ->
-                            btnSubmit.isEnabled = true
-                            btnScanQr.isEnabled = true
+                            setLoading(false)
                             Log.i(Constants.TAGGED, "TokenAuth device register ok=$ok msg=$message")
                             if (ok) {
                                 Toast.makeText(
@@ -180,8 +168,6 @@ class TokenAuthActivity : AppCompatActivity() {
                                 ).show()
                                 goToMain()
                             } else {
-                                // Token is valid but device print failed — still allow entry,
-                                // but warn; upload will re-try / block with a clear message.
                                 Toast.makeText(
                                     this@TokenAuthActivity,
                                     "Linked, but device register failed: $message",
@@ -191,13 +177,11 @@ class TokenAuthActivity : AppCompatActivity() {
                             }
                         }
                     } else {
-                        btnSubmit.isEnabled = true
-                        btnScanQr.isEnabled = true
+                        setLoading(false)
                         Toast.makeText(this@TokenAuthActivity, body.message, Toast.LENGTH_SHORT).show()
                     }
                 } else {
-                    btnSubmit.isEnabled = true
-                    btnScanQr.isEnabled = true
+                    setLoading(false)
                     Toast.makeText(
                         this@TokenAuthActivity,
                         "Server error: ${response.code()}",
@@ -207,8 +191,7 @@ class TokenAuthActivity : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<UserAuthModel>, t: Throwable) {
-                btnSubmit.isEnabled = true
-                btnScanQr.isEnabled = true
+                setLoading(false)
                 Toast.makeText(
                     this@TokenAuthActivity,
                     "Network Error: ${t.message}",
