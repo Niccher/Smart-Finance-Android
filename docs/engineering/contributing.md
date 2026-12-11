@@ -1,4 +1,4 @@
-# Contributing Guidelines — Mpesa Analyzer App
+# Contributing Guidelines — Smart Finance Android
 
 Guidelines for submitting pull requests and code modifications to the Android application.
 
@@ -6,8 +6,9 @@ Guidelines for submitting pull requests and code modifications to the Android ap
 
 ## 1. Branching Strategy
 
-- Develop all features and bug fixes on dedicated branches (`feature/chart-legend-filter`, `fix/sms-date-parsing`).
-- Open pull requests against `main`.
+- **Main branches**: `main` (stable releases) and `dev` (active staging branch — target all PRs/MRs here).
+- Develop all features and bug fixes on dedicated branches off `dev` (`feature/chart-legend-filter`, `fix/sms-date-parsing`).
+- Open pull/merge requests against **`dev`**.
 
 ---
 
@@ -23,6 +24,6 @@ Guidelines for submitting pull requests and code modifications to the Android ap
    ```
 3. Run the documentation quality linter:
    ```bash
-   python3 /home/niccher/Downloads/readme-docs-skill/readme-docs-skill/scripts/lint-docs.py .
+   python3 scripts/lint-docs.py .
    ```
 4. Verify no API keys, private tokens, or credentials are hardcoded.

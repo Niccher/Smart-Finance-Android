@@ -63,4 +63,4 @@ Built with Jetpack Glance, providing interactive home screen telemetry:
 - **CameraX Vertical QR Scanner**: Viewfinder-locked barcode analysis decoding setup payload URLs and authorization tokens.
 - **6-Digit Numeric Pairing Fallback**: Fallback mode for devices without camera hardware or in low-visibility environments.
 - **Biometric Authentication with Grace Period**: `BiometricPrompt` integrated with a 30-second activity transition grace window, preventing repeated re-prompt loops when switching between apps.
-- **Zero-Trust Client Cryptography**: Encryption keys are compiled via `BuildConfig` and never transmitted across the network in plaintext.\n
+- **Zero-Trust Client Cryptography**: Encryption keys are compiled via `BuildConfig` and never transmitted across the network in plaintext.

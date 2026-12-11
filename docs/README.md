@@ -30,4 +30,4 @@ System-wide architecture blueprints, ERD schemas, and cross-repo sequence flows 
 
 ## Master Platform Repository
 
-- **Smart Finance Platform (Master Monorepo)**: [Niccher/Smart-Finance-Platform](https://github.com/Niccher/Smart-Finance-Platform) (PHP 8.3 CodeIgniter 4 WebApp, Python 3.12 FastAPI LLM Microservice, Redis 7 In-Memory Cache, MySQL 8.4)
+- **Smart Finance Platform (Master Monorepo)**: [Niccher/Smart-Finance-Platform](https://github.com/Niccher/Smart-Finance-Platform) (Caddy 2 Reverse Proxy, PHP 8.4 CodeIgniter 4 WebApp, Python 3.12 FastAPI + llama.cpp + Huey + ChromaDB ML Microservice, Redis 7, MinIO S3, Dozzle, MySQL 8.4)

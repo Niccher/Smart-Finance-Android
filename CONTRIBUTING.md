@@ -1,6 +1,6 @@
-# Contributing to Smart Financial SMS (Android)
+# Contributing to Smart Finance Android
 
-Thank you for contributing to the **Smart Financial SMS** Android companion app! We welcome enhancements to our on-device SMS parsing, Jetpack Compose UI, BiometricPrompt security, and sync architecture.
+Thank you for contributing to the **Smart Finance Android** companion app! This is an open-source **work-in-progress hobby project built to scale**, and we warmly welcome fellow coders to help improve on-device SMS parsing, Jetpack Compose & Glance UI, Room FTS4 search, BiometricPrompt security, and sync reliability.
 
 ---
 
@@ -60,9 +60,13 @@ Before submitting a Pull Request, verify that all local checks pass:
 
 ## Pull Request Guidelines
 
-1. Create a feature branch: `git checkout -b feat/add-biometric-timeout`
+This repository uses a **two-branch workflow**:
+- `main` — stable, release-ready builds.
+- `dev` — active integration and staging branch for all ongoing work.
+
+1. Sync with `dev` and create a feature branch: `git checkout dev && git checkout -b feat/add-biometric-timeout`
 2. Follow standard Kotlin style guides and clean architecture patterns (MVVM / Repository).
 3. Commit with [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat(ui): add transaction breakdown carousel in home screen`
    - `fix(sync): handle network timeout retry with exponential backoff`
-4. Open a Pull Request targeting `main`. Complete the PR checklist.
+4. Open a Pull/Merge Request targeting **`dev`** with testing notes (stable releases are promoted from `dev` to `main`).
