@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 data class ChatMessagePayload(
@@ -12,7 +13,6 @@ data class ChatMessagePayload(
 )
 
 data class ChatRequestPayload(
-    @SerializedName("user_id") val userId: String,
     @SerializedName("message") val message: String,
     @SerializedName("history") val history: List<ChatMessagePayload> = emptyList()
 )
@@ -33,7 +33,10 @@ data class ChatInfoPayload(
 
 interface ChatApiService {
     @POST("api/v1/chat")
-    fun sendChat(@Body request: ChatRequestPayload): Call<ChatResponsePayload>
+    fun sendChat(
+        @Header("Authorization") authHeader: String,
+        @Body request: ChatRequestPayload
+    ): Call<ChatResponsePayload>
 
     @GET("api/v1/chat/info")
     fun getChatInfo(): Call<ChatInfoPayload>

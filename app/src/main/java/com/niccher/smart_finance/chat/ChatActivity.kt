@@ -100,7 +100,16 @@ class ChatActivity : AppCompatActivity() {
 
 
     private fun sendMessage(text: String) {
-        val userId = prefs.getPrefsAuth("auth", this).ifBlank { "guest" }
+        val token = prefs.getPrefsAuth("auth", this).trim()
+        if (token.isEmpty()) {
+            adapter.addMessage(
+                ChatMessageItem(
+                    role = "assistant",
+                    text = "Device not paired. Please scan your WebApp QR code in Settings to authenticate before using AI Chat."
+                )
+            )
+            return
+        }
 
         adapter.addMessage(ChatMessageItem(role = "user", text = text))
         etMessage.text.clear()
@@ -114,14 +123,13 @@ class ChatActivity : AppCompatActivity() {
         }
 
         val request = ChatRequestPayload(
-            userId = userId,
             message = text,
             history = historyPayload
         )
 
         val api = ServiceGenerator.createService(ChatApiService::class.java, this)
 
-        api.sendChat(request).enqueue(object : Callback<ChatResponsePayload> {
+        api.sendChat("Bearer $token", request).enqueue(object : Callback<ChatResponsePayload> {
             override fun onResponse(call: Call<ChatResponsePayload>, response: Response<ChatResponsePayload>) {
                 layoutThinking.visibility = View.GONE
                 btnSend.isEnabled = true

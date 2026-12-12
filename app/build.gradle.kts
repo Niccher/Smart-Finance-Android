@@ -1,9 +1,28 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+val localProps = Properties().apply {
+    val propsFile = rootProject.file("local.properties")
+    if (propsFile.exists()) {
+        propsFile.inputStream().use { load(it) }
+    }
+}
+
+fun escapeBuildConfigString(value: String): String =
+    value.replace("\\", "\\\\").replace("\"", "\\\"")
+
+val mpesaCryptKey = escapeBuildConfigString(
+    localProps.getProperty("MPESA_CRYPT_KEY")?.trim()?.takeIf { it.isNotEmpty() } ?: "CHANGE_ME_16BYTE"
+)
+val mpesaCryptIv = escapeBuildConfigString(
+    localProps.getProperty("MPESA_CRYPT_IV")?.trim()?.takeIf { it.isNotEmpty() } ?: "CHANGE_ME_16BYTE"
+)
 
 android {
     namespace = "com.niccher.smart_finance"
@@ -15,14 +34,14 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = 4
-        versionName = "3.5.0"
+        versionName = "3.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // M-Pesa SMS encryption keys (AES-128-CBC)
-        // Must match MPESA_CRYPT_KEY / MPESA_CRYPT_IV in server .env
-        buildConfigField("String", "MPESA_CRYPT_KEY", "\"a:r2yt>N3_\\\\Py,f=\"")
-        buildConfigField("String", "MPESA_CRYPT_IV", "\"[M[@_w[F4a>yQsJW\"")
+        // M-Pesa SMS encryption keys (exact 16-byte AES-128-CBC)
+        // Loaded from git-ignored local.properties — copy values from Smart-Finance-Platform/.env
+        buildConfigField("String", "MPESA_CRYPT_KEY", "\"$mpesaCryptKey\"")
+        buildConfigField("String", "MPESA_CRYPT_IV", "\"$mpesaCryptIv\"")
     }
 
     buildTypes {

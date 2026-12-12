@@ -1,0 +1,10 @@
+# Smart Finance Android — Local Build Secrets Template
+#
+# Copy the dynamically generated 16-byte AES-128-CBC keys from your
+# Smart-Finance-Platform/.env file into your git-ignored `local.properties`
+# alongside `sdk.dir=...` before building in Android Studio.
+#
+# NEVER commit real encryption keys to Git.
+
+MPESA_CRYPT_KEY=COPY_16_BYTE_KEY_FROM_SERVER_ENV
+MPESA_CRYPT_IV=COPY_16_BYTE_IV_FROM_SERVER_ENV
