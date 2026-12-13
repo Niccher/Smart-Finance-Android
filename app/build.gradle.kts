@@ -44,6 +44,8 @@ android {
         buildConfigField("String", "MPESA_CRYPT_IV", "\"$mpesaCryptIv\"")
     }
 
+    // Export Room schemas via KSP (configured below in ksp { ... })
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -149,4 +151,8 @@ configurations.all {
 
     // Jetpack DataStore (Asynchronous Non-blocking Preferences)
     implementation(libs.androidx.datastore.preferences)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
